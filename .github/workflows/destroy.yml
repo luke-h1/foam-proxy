@@ -27,6 +27,9 @@ env:
   TF_VAR_deployed_by: luke-h1
   TF_VAR_sentry_dsn: ${{ secrets.SENTRY_DSN }}
 
+permissions:
+  contents: read
+
 jobs:
   destroy:
     name: Destroy ${{ github.event.inputs.env }}
@@ -34,7 +37,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.head_ref }}

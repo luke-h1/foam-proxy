@@ -14,31 +14,34 @@ runs:
   using: composite
   steps:
     - name: Validate environment
-      run: if [ "${{ inputs.environment }}" != "staging" ] && [ "${{ inputs.environment }}" != "live" ]; then echo "Invalid environment"; exit 1; fi
+      run: if [ "${INPUTS_ENVIRONMENT}" != "staging" ] && [ "${INPUTS_ENVIRONMENT}" != "live" ]; then echo "Invalid environment"; exit 1; fi
       shell: bash
+      env:
+        INPUTS_ENVIRONMENT: ${{ inputs.environment }}
 
     - name: Build Go lambdas
       uses: ./.github/actions/build
 
     - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v4
+      uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      with:
+        terraform_version: 1.17.3
 
     - name: Configure AWS Credentials
-      uses: aws-actions/configure-aws-credentials@v6
+      uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
       with:
         aws-access-key-id: ${{ inputs.aws-key-id }}
         aws-secret-access-key: ${{ inputs.aws-secret-access-key }}
         aws-region: eu-west-2
         mask-aws-account-id: true
 
-    - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v4
-
     - name: Terraform init
       working-directory: terraform
       shell: bash
       run: |
-        terraform init -backend-config="key=vpc/${{ inputs.environment }}.tfstate" -backend-config="bucket=foam-${{ inputs.environment }}-terraform-state" -input=false
+        terraform init -lockfile=readonly -backend-config="key=vpc/${INPUTS_ENVIRONMENT}.tfstate" -backend-config="bucket=foam-${INPUTS_ENVIRONMENT}-terraform-state" -input=false
+      env:
+        INPUTS_ENVIRONMENT: ${{ inputs.environment }}
 
     - name: Terraform fmt -check
       shell: bash
