@@ -20,7 +20,6 @@ updates:
       - /.github/actions/validate
       - /.github/actions/deploy
       - /.github/actions/destroy
-      - /.github/actions/load-cloudflare-waf-secrets
     schedule:
       interval: weekly
     labels: ["dependencies", "ci"]
