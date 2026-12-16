@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 - 2026-12-16
+
+### Fixed
+
+- The Lambdas build with Go 1.27.5, which closes GO-2026-7049, GO-2026-7051 and GO-2026-7052 in net/http.
+
 ## 0.3.1 - 2026-11-17
 
 ### Fixed
