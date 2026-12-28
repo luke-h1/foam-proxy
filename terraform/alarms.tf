@@ -1,5 +1,5 @@
 locals {
-  notifications_enabled = nonsensitive(var.discord_webhook_url != "" || (var.telegram_bot_token != "" && var.telegram_chat_id != ""))
+  notifications_enabled = var.env == "production" && nonsensitive(var.discord_webhook_url != "" || (var.telegram_bot_token != "" && var.telegram_chat_id != ""))
 
   monitored_functions = {
     proxy = {
@@ -19,7 +19,7 @@ locals {
 
 check "alarm_destinations_configured" {
   assert {
-    condition     = local.notifications_enabled
+    condition     = var.env != "production" || local.notifications_enabled
     error_message = "Alarm notifications require discord_webhook_url or both telegram_bot_token and telegram_chat_id."
   }
 }
