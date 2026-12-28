@@ -20,32 +20,13 @@ variable "zone_id" {
 
 variable "cloudflare_zone_id" {
   type        = string
-  description = "The Cloudflare zone id for the certificate validation record. Staging only"
-  default     = null
+  description = "The Cloudflare zone id for the certificate validation record"
 }
 
 variable "root_domain" {
   type        = string
   description = "The root domain for the route53 record"
   default     = "foam-app.com"
-}
-
-variable "private_key" {
-  type        = string
-  description = "The private key for the certificate. Production only"
-  default     = null
-}
-
-variable "certificate_body" {
-  type        = string
-  description = "The certificate body for the certificate. Production only"
-  default     = null
-}
-
-variable "certificate_chain" {
-  type        = string
-  description = "The certificate chain for the certificate. Production only"
-  default     = null
 }
 
 variable "tags" {
