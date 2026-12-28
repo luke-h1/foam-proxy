@@ -21,9 +21,6 @@ env:
   TF_VAR_zone_id: ${{ secrets.ZONE_ID }}
   TF_VAR_root_domain: foam-app.com
   TF_VAR_api_key: ${{ secrets.API_KEY }}
-  TF_VAR_private_key: ${{ secrets.STAGING_PRIVATE_KEY }}
-  TF_VAR_certificate_body: ${{ secrets.STAGING_CERTIFICATE_BODY }}
-  TF_VAR_certificate_chain: ${{ secrets.CERTIFICATE_CHAIN }}
   TF_VAR_deployed_by: luke-h1
   TF_VAR_sentry_dsn: ${{ secrets.SENTRY_DSN }}
 
@@ -34,13 +31,22 @@ jobs:
   destroy:
     name: Destroy ${{ github.event.inputs.env }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.head_ref }}
+
+      - name: Load secrets
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
+        with:
+          export-env: true
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: op://ci-cd/foam-proxy-staging/CLOUDFLARE_API_TOKEN
+          TF_VAR_cloudflare_zone_id: op://ci-cd/foam-proxy-staging/CLOUDFLARE_ZONE_ID
 
       - name: Install
         uses: ./.github/actions/install

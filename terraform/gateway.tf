@@ -14,11 +14,15 @@ resource "aws_apigatewayv2_api" "lambda" {
   })
 }
 
-resource "aws_apigatewayv2_domain_name" "domain_name" {
+locals {
   domain_name = var.env == "production" ? "auth.${var.root_domain}" : "auth-${var.env}.${var.root_domain}"
+}
+
+resource "aws_apigatewayv2_domain_name" "domain_name" {
+  domain_name = local.domain_name
 
   domain_name_configuration {
-    certificate_arn = aws_acm_certificate.cert.arn
+    certificate_arn = local.amazon_issued_certificate ? aws_acm_certificate_validation.cert[0].certificate_arn : aws_acm_certificate.cert.arn
     endpoint_type   = "REGIONAL"
     security_policy = "TLS_1_2"
   }
